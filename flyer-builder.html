@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Homefix Flyer Builder</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ── PICKER BAR ── */
+    #picker-bar {
+      position: sticky; top: 0; z-index: 100;
+      background: #111;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .picker-row {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      padding: 11px 24px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .picker-row:first-child { border-top: none; }
+
+    .picker-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px; font-weight: 900;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: rgba(255,255,255,0.28);
+      min-width: 88px; white-space: nowrap;
+    }
+
+    .picker-row button {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px; font-weight: 700;
+      padding: 6px 14px; border-radius: 20px;
+      border: 1.5px solid rgba(255,255,255,0.14);
+      background: transparent; color: rgba(255,255,255,0.48);
+      cursor: pointer; transition: all 0.14s;
+      letter-spacing: 0.02em; white-space: nowrap;
+    }
+    .picker-row button:hover:not(:disabled) {
+      border-color: rgba(255,255,255,0.38); color: rgba(255,255,255,0.9);
+    }
+    .picker-row button:disabled { opacity: 0.22; cursor: not-allowed; }
+
+    .offer-input {
+      font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700;
+      background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.18);
+      border-radius: 6px; color: #fff; padding: 5px 10px; width: 88px; outline: none;
+    }
+    .offer-input:focus { border-color: rgba(255,255,255,0.45); }
+    .offer-input::placeholder { color: rgba(255,255,255,0.28); }
+    #input-was { width: 126px; }
+
+    /* ── PAGE ── */
+    body { background: #2a1f14; font-family: 'Inter', sans-serif; }
+    .page-wrap { display: flex; justify-content: center; padding: 40px 20px; }
+
+    /* ── SHEET ── */
+    .sheet {
+      width: 8.5in; height: 11in;
+      display: flex; flex-direction: column;
+      box-shadow: 0 8px 60px rgba(0,0,0,0.5);
+    }
+    .cut-line {
+      width: 100%; border-top: 1.5px dashed #c8b89a;
+      position: relative; flex-shrink: 0;
+    }
+    .cut-line::before {
+      content: '✂  cut here';
+      position: absolute; left: 50%; transform: translate(-50%, -50%);
+      background: #2a1f14; padding: 0 10px;
+      font-size: 10px; color: #c8b89a; letter-spacing: 0.1em; white-space: nowrap;
+    }
+
+    /* ── FLYER ── */
+    .flyer {
+      flex: 1;
+      /* Default theme — overridden via JS for each render */
+      --accent:      #b94f28;
+      --dark:        #162419;
+      --phone-col:   #f7f2eb;
+      --eyebrow-col: #8c6f58;
+      background: #f7f2eb;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 0.42in 0.55in;
+      position: relative; overflow: hidden;
+    }
+
+    /* Photo mode: body text stays in left column; foot (CTA) spans full width */
+    .flyer.photo-mode .flyer-body { position: relative; z-index: 1; max-width: 48%; }
+    .flyer.photo-mode .flyer-foot { position: relative; z-index: 1; }
+
+    .accent-bar {
+      position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: var(--accent);
+      z-index: 2; /* sit above the illustration */
+    }
+
+    /* V1: svg illustration */
+    .illus-svg {
+      position: absolute; right: -0.1in; top: -0.05in;
+      width: 52%; pointer-events: none;
+    }
+
+    /* V2: fills the right 54% of the flyer from top to bottom;
+       mix-blend-mode: multiply eliminates the white image background
+       so it becomes the same color as the flyer's background */
+    .illus-photo {
+      position: absolute; left: 46%; right: 0; top: 0; bottom: 0;
+      object-fit: cover; object-position: center top;
+      pointer-events: none; z-index: 0;
+      mix-blend-mode: multiply;
+    }
+
+    .eyebrow {
+      font-size: 11px; font-weight: 900;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--eyebrow-col); margin-bottom: 10px;
+    }
+    h1 {
+      font-weight: 900; color: #162419;
+      line-height: 0.88; text-transform: uppercase; letter-spacing: -0.03em;
+    }
+    .divider { width: 48px; height: 4px; background: var(--accent); margin: 18px 0; }
+
+    .price-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+    .price { font-size: 32px; font-weight: 900; color: var(--accent); }
+    .was   { font-size: 14px; color: #a8a09a; text-decoration: line-through; }
+
+    .service-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .service-tag {
+      font-size: 10px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 5px 11px; border-radius: 20px;
+      border: 1.5px solid var(--accent); color: var(--accent);
+    }
+
+    .tagline { font-size: 13px; font-weight: 700; color: #4a3f35; line-height: 1.55; margin-bottom: 10px; }
+
+    .discount-note {
+      font-size: 11px; font-weight: 900;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent); opacity: 0.72; margin-bottom: 8px;
+    }
+
+    .who-we-are { font-size: 11.5px; color: #7a7468; line-height: 1.6; }
+    .who-we-are strong { font-weight: 900; color: #3a3228; }
+
+    .cta-box { background: var(--dark); border-radius: 8px; padding: 16px 20px; margin-top: 6px; }
+    .cta-label {
+      font-size: 11px; font-weight: 900; letter-spacing: 0.18em; text-transform: uppercase;
+      color: rgba(247,242,235,0.6); margin-bottom: 4px;
+    }
+    .phone { font-size: 36px; font-weight: 900; color: var(--phone-col); letter-spacing: -0.01em; line-height: 1; white-space: nowrap; }
+    .fine { margin-top: 10px; font-size: 11px; font-weight: 700; color: #a8a09a; letter-spacing: 0.04em; }
+
+    /* ── PRINT ── */
+    @media print {
+      #picker-bar { display: none; }
+      body { background: #2a1f14; padding: 0; margin: 0; }
+      .page-wrap { display: block; padding: 0; }
+      .sheet { box-shadow: none; width: 100%; height: 100vh; }
+      .cut-line::before { background: #2a1f14; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── PICKER BAR ── -->
+<div id="picker-bar">
+
+  <!-- Row 1: Service -->
+  <div class="picker-row" id="row-service">
+    <span class="picker-label">Print for:</span>
+    <button id="btn-all"      onclick="setService('all')">All Services</button>
+    <button id="btn-gutters"  onclick="setService('gutters')">Gutter Cleaning</button>
+    <button id="btn-pressure" onclick="setService('pressure')">Pressure Washing</button>
+    <button id="btn-painting" onclick="setService('painting')">Painting</button>
+    <button id="btn-drywall"  onclick="setService('drywall')">Drywall</button>
+    <button id="btn-fences"   onclick="setService('fences')">Fences</button>
+    <button id="btn-junk"     onclick="setService('junk')">Junk Removal</button>
+  </div>
+
+  <!-- Row 2: Illustration (populated by JS) -->
+  <div class="picker-row">
+    <span class="picker-label">Illustration:</span>
+    <div id="style-buttons" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+  </div>
+
+  <!-- Row 3: Offer -->
+  <div class="picker-row">
+    <span class="picker-label">Offer:</span>
+    <button id="btn-offer-discount" onclick="setOffer('discount')">10% Discount</button>
+    <button id="btn-offer-price"    onclick="setOffer('price')">Set a price</button>
+    <span id="price-fields" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;">
+      <input id="input-price" class="offer-input" placeholder="$139">
+      <input id="input-was"   class="offer-input" placeholder="reg. $199 (opt.)">
+    </span>
+  </div>
+
+</div>
+
+<!-- ── SHEET ── -->
+<div class="page-wrap">
+  <div class="sheet">
+    <div class="flyer" id="flyer-a"></div>
+    <div class="cut-line"></div>
+    <div class="flyer" id="flyer-b"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   SERVICE DATA
+═══════════════════════════════════════════ */
+const TAGS = ['Pressure Washing','Painting','Drywall','Fences','Junk Removal','Gutter Cleaning'];
+
+const services = {
+
+  all: {
+    accent: '#374151',
+    eyebrow: "We're working in your neighborhood this week",
+    headline: 'Need Work<br/>At Home?', headlinePx: 62,
+    mode: 'tags', tagline: null,
+    fine: 'Licensed &amp; insured &bull; Locally owned &bull; Free estimates',
+    svg: `<svg class="illus-svg" viewBox="0 0 340 310" xmlns="http://www.w3.org/2000/svg">
+      <rect x="90" y="155" width="170" height="125" fill="none" stroke="#374151" stroke-width="2" opacity="0.10" rx="2"/>
+      <polyline points="175,68 70,155 280,155" fill="none" stroke="#374151" stroke-width="2.5" stroke-linejoin="round" opacity="0.18"/>
+      <rect x="152" y="215" width="46" height="65" rx="1" fill="none" stroke="#374151" stroke-width="1.5" opacity="0.10"/>
+      <rect x="100" y="175" width="36" height="28" fill="none" stroke="#374151" stroke-width="1.5" opacity="0.10"/>
+      <rect x="214" y="175" width="36" height="28" fill="none" stroke="#374151" stroke-width="1.5" opacity="0.10"/>
+      <g transform="translate(268,82) rotate(-40)" opacity="0.22">
+        <rect x="-3.5" y="-26" width="7" height="50" rx="2" fill="#374151"/>
+        <path d="M-3.5,-26 A10,10 0 0,1 3.5,-26 A10,10 0 0,1 3.5,-14 L-3.5,-14 Z" fill="#374151"/>
+        <path d="M-3.5,24 A10,10 0 0,0 3.5,24 A10,10 0 0,0 3.5,12 L-3.5,12 Z" fill="#374151"/>
+      </g>
+      <g transform="translate(300,170)" opacity="0.18">
+        <rect x="-3" y="-30" width="6" height="42" rx="2" fill="#374151"/>
+        <path d="M-7,12 Q0,22 7,12 L5,28 Q0,34 -5,28 Z" fill="#374151"/>
+      </g>
+      <circle cx="270" cy="80" r="110" fill="none" stroke="#374151" stroke-width="1" opacity="0.05"/>
+      <circle cx="270" cy="80" r="160" fill="none" stroke="#374151" stroke-width="1" opacity="0.03"/>
+    </svg>`
+  },
+
+  gutters: {
+    accent: '#b94f28',
+    photos: [
+      { src: 'gutter-illus-a.png', theme: { bg:'hsl(193,28%,92%)', accent:'hsl(193,72%,38%)', dark:'hsl(193,58%,18%)', phoneCol:'hsl(193,80%,72%)', eyebrowCol:'hsl(193,44%,46%)' } },
+      { src: 'gutter-illus-b.png', theme: { bg:'hsl(154,28%,92%)', accent:'hsl(154,72%,38%)', dark:'hsl(154,58%,18%)', phoneCol:'hsl(154,80%,72%)', eyebrowCol:'hsl(154,44%,46%)' } }
+    ],
+    eyebrow: "We'll be on your street",
+    headline: 'Gut&shy;ter<br/>Clean&shy;ing', headlinePx: 74,
+    mode: 'tagline',
+    tagline: 'Clear gutters protect your home from water damage — fast, clean, done right.',
+    fine: 'Limited spots &mdash; Book early',
+    svg: `<svg class="illus-svg" viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="240" cy="90" r="220" fill="none" stroke="#b94f28" stroke-width="1.2" opacity="0.07"/>
+      <circle cx="240" cy="90" r="180" fill="none" stroke="#b94f28" stroke-width="1.5" opacity="0.09"/>
+      <circle cx="240" cy="90" r="140" fill="none" stroke="#b94f28" stroke-width="2"   opacity="0.11"/>
+      <circle cx="240" cy="90" r="100" fill="none" stroke="#b94f28" stroke-width="2.5" opacity="0.14"/>
+      <circle cx="240" cy="90" r="62"  fill="none" stroke="#b94f28" stroke-width="3"   opacity="0.18"/>
+      <circle cx="240" cy="90" r="28"  fill="none" stroke="#b94f28" stroke-width="3.5" opacity="0.22"/>
+      <circle cx="240" cy="90" r="7"   fill="#b94f28" opacity="0.35"/>
+      <path d="M240,42 C234,52 230,58 230,65 A10,10 0 0,0 250,65 C250,58 246,52 240,42 Z" fill="#b94f28" opacity="0.25"/>
+    </svg>`
+  },
+
+  pressure: {
+    accent: '#0369a1',
+    eyebrow: 'Restore it. Refresh it.',
+    headline: 'Pres&shy;sure<br/>Wash&shy;ing', headlinePx: 62,
+    mode: 'tagline',
+    tagline: 'Driveways, decks, siding, walkways — looking like new again.',
+    fine: 'Driveways &bull; Decks &bull; Siding &bull; Fences &bull; Patios',
+    svg: `<svg class="illus-svg" viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg">
+      <line x1="235" y1="105" x2="72" y2="48"  stroke="#0369a1" stroke-width="1.8" opacity="0.15" stroke-linecap="round"/>
+      <line x1="235" y1="105" x2="65" y2="82"  stroke="#0369a1" stroke-width="1.8" opacity="0.18" stroke-linecap="round"/>
+      <line x1="235" y1="105" x2="68" y2="115" stroke="#0369a1" stroke-width="1.8" opacity="0.16" stroke-linecap="round"/>
+      <line x1="235" y1="105" x2="80" y2="148" stroke="#0369a1" stroke-width="1.5" opacity="0.13" stroke-linecap="round"/>
+      <line x1="235" y1="105" x2="68" y2="60"  stroke="#0369a1" stroke-width="1.2" opacity="0.10" stroke-linecap="round"/>
+      <circle cx="128" cy="70"  r="2.5" fill="#0369a1" opacity="0.22"/>
+      <circle cx="105" cy="88"  r="2"   fill="#0369a1" opacity="0.18"/>
+      <circle cx="150" cy="64"  r="2"   fill="#0369a1" opacity="0.20"/>
+      <circle cx="110" cy="116" r="2.5" fill="#0369a1" opacity="0.18"/>
+      <rect x="218" y="92" width="70" height="26" rx="9" fill="none" stroke="#0369a1" stroke-width="2.5" opacity="0.28"/>
+      <rect x="232" y="82" width="22" height="12" rx="4" fill="none" stroke="#0369a1" stroke-width="2"   opacity="0.22"/>
+      <path d="M288,105 Q308,105 312,126 Q316,148 300,162" fill="none" stroke="#0369a1" stroke-width="3.5" opacity="0.16" stroke-linecap="round"/>
+      <line x1="55" y1="205" x2="310" y2="205" stroke="#0369a1" stroke-width="1.2" opacity="0.10"/>
+    </svg>`
+  },
+
+  painting: {
+    accent: '#6d28d9',
+    eyebrow: 'Transform your space',
+    headline: 'Paint&shy;ing', headlinePx: 74,
+    mode: 'tagline',
+    tagline: 'Interior & exterior. Professional finish, clean job site, on schedule.',
+    fine: 'Interior &bull; Exterior &bull; Free color consultation',
+    svg: `<svg class="illus-svg" viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg">
+      <rect x="58" y="62" width="192" height="44" rx="4" fill="#6d28d9" opacity="0.08"/>
+      <rect x="208" y="56" width="64" height="56" rx="8" fill="none" stroke="#6d28d9" stroke-width="2.5" opacity="0.28"/>
+      <rect x="214" y="62" width="52" height="44" rx="5" fill="#6d28d9" opacity="0.07"/>
+      <line x1="240" y1="112" x2="240" y2="148" stroke="#6d28d9" stroke-width="3" opacity="0.22" stroke-linecap="round"/>
+      <line x1="240" y1="148" x2="272" y2="180" stroke="#6d28d9" stroke-width="3" opacity="0.22" stroke-linecap="round"/>
+      <path d="M80,106 Q78,122 80,136"    fill="none" stroke="#6d28d9" stroke-width="2.5" opacity="0.16" stroke-linecap="round"/>
+      <circle cx="80"  cy="139" r="5"   fill="#6d28d9" opacity="0.12"/>
+      <path d="M128,106 Q126,126 129,144" fill="none" stroke="#6d28d9" stroke-width="2.5" opacity="0.13" stroke-linecap="round"/>
+      <circle cx="129" cy="147" r="6"   fill="#6d28d9" opacity="0.10"/>
+      <path d="M176,106 Q174,116 176,126" fill="none" stroke="#6d28d9" stroke-width="2"   opacity="0.14" stroke-linecap="round"/>
+      <circle cx="176" cy="129" r="4.5" fill="#6d28d9" opacity="0.12"/>
+      <rect x="275" y="170" width="9" height="42" rx="2.5" fill="none" stroke="#6d28d9" stroke-width="2" opacity="0.22"/>
+      <path d="M270,212 Q279,224 288,212 L286,234 Q279,242 272,234 Z" fill="#6d28d9" opacity="0.18"/>
+    </svg>`
+  },
+
+  drywall: {
+    accent: '#b45309',
+    eyebrow: 'Holes, cracks, damage — fixed',
+    headline: 'Dry&shy;wall<br/>Re&shy;pair', headlinePx: 64,
+    mode: 'tagline',
+    tagline: 'Seamless patches and smooth finishes — paint-ready and undetectable.',
+    fine: 'Patches &bull; Cracks &bull; Water damage &bull; Texture matching',
+    svg: `<svg class="illus-svg" viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg">
+      <rect x="82" y="42" width="190" height="210" fill="none" stroke="#b45309" stroke-width="2" opacity="0.12" rx="3"/>
+      <line x1="146" y1="42" x2="146" y2="252" stroke="#b45309" stroke-width="1" opacity="0.07" stroke-dasharray="6,4"/>
+      <line x1="208" y1="42" x2="208" y2="252" stroke="#b45309" stroke-width="1" opacity="0.07" stroke-dasharray="6,4"/>
+      <path d="M158,95 L168,118 L162,132 L174,160" fill="none" stroke="#b45309" stroke-width="2.2" opacity="0.28" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="146" y="84" width="46" height="86" fill="#b45309" opacity="0.05" rx="2"/>
+      <rect x="146" y="84" width="46" height="86" fill="none" stroke="#b45309" stroke-width="1.5" opacity="0.22" rx="2" stroke-dasharray="4,3"/>
+      <line x1="250" y1="55" x2="292" y2="38" stroke="#b45309" stroke-width="3" opacity="0.22" stroke-linecap="round"/>
+      <path d="M224,104 L254,82 L272,60 L258,46 L228,68 L205,98 Z" fill="none" stroke="#b45309" stroke-width="2" opacity="0.26"/>
+      <line x1="205" y1="98" x2="213" y2="118" stroke="#b45309" stroke-width="2.5" opacity="0.22" stroke-linecap="round"/>
+    </svg>`
+  },
+
+  fences: {
+    accent: '#166534',
+    eyebrow: 'Privacy & curb appeal',
+    headline: 'Fence<br/>In&shy;stall<br/>& Re&shy;pair', headlinePx: 52,
+    mode: 'tagline',
+    tagline: 'Wood, vinyl, chain-link. Installed or repaired to last.',
+    fine: 'Wood &bull; Vinyl &bull; Chain-link &bull; Free estimates',
+    svg: `<svg class="illus-svg" viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg">
+      <line x1="58" y1="228" x2="312" y2="228" stroke="#166534" stroke-width="1.5" opacity="0.14"/>
+      <rect x="76"  y="104" width="13" height="124" rx="2" fill="none" stroke="#166534" stroke-width="2" opacity="0.22"/>
+      <rect x="144" y="104" width="13" height="124" rx="2" fill="none" stroke="#166534" stroke-width="2" opacity="0.22"/>
+      <rect x="212" y="104" width="13" height="124" rx="2" fill="none" stroke="#166534" stroke-width="2" opacity="0.22"/>
+      <rect x="280" y="104" width="13" height="124" rx="2" fill="none" stroke="#166534" stroke-width="2" opacity="0.22"/>
+      <polygon points="76,104 89,104 82.5,90"    fill="#166534" opacity="0.22"/>
+      <polygon points="144,104 157,104 150.5,90"  fill="#166534" opacity="0.22"/>
+      <polygon points="212,104 225,104 218.5,90"  fill="#166534" opacity="0.22"/>
+      <polygon points="280,104 293,104 286.5,90"  fill="#166534" opacity="0.22"/>
+      <rect x="76" y="128" width="217" height="9" rx="2" fill="none" stroke="#166534" stroke-width="1.5" opacity="0.18"/>
+      <rect x="76" y="188" width="217" height="9" rx="2" fill="none" stroke="#166534" stroke-width="1.5" opacity="0.18"/>
+      <rect x="96"  y="118" width="11" height="110" rx="2" fill="none" stroke="#166534" stroke-width="1.5" opacity="0.18"/>
+      <rect x="116" y="118" width="11" height="110" rx="2" fill="none" stroke="#166534" stroke-width="1.5" opacity="0.18"/>
+      <rect x="164" y="118" width="11" height="110" rx="2" fill="none" stroke="#166534" stroke-width="1.5" opacity="0.18"/>
+      <rect x="184" y="118" width="11" height="110" rx="2" fill="none" stroke="#166534" stroke-width="1.5" opacity="0.18"/>
+      <rect x="232" y="118" width="11" height="110" rx="2" fill="none" stroke="#166534" stroke-width="1.5" opacity="0.18"/>
+      <rect x="252" y="118" width="11" height="110" rx="2" fill="none" stroke="#166534" stroke-width="1.5" opacity="0.18"/>
+    </svg>`
+  },
+
+  junk: {
+    accent: '#b91c1c',
+    eyebrow: 'We haul it all away',
+    headline: 'Junk<br/>Re&shy;mov&shy;al', headlinePx: 74,
+    mode: 'tagline',
+    tagline: 'Furniture, appliances, yard waste, debris — same-day pickup available.',
+    fine: 'Same-day available &bull; Responsible disposal &bull; No hidden fees',
+    svg: `<svg class="illus-svg" viewBox="0 0 340 300" xmlns="http://www.w3.org/2000/svg">
+      <rect x="88" y="142" width="188" height="74" rx="4" fill="none" stroke="#b91c1c" stroke-width="2" opacity="0.20"/>
+      <rect x="244" y="156" width="70"  height="60" rx="4" fill="none" stroke="#b91c1c" stroke-width="2" opacity="0.20"/>
+      <rect x="252" y="163" width="44"  height="30" rx="3" fill="none" stroke="#b91c1c" stroke-width="1.5" opacity="0.16"/>
+      <circle cx="138" cy="218" r="19" fill="none" stroke="#b91c1c" stroke-width="2" opacity="0.20"/>
+      <circle cx="138" cy="218" r="9"  fill="none" stroke="#b91c1c" stroke-width="1.5" opacity="0.14"/>
+      <circle cx="258" cy="218" r="19" fill="none" stroke="#b91c1c" stroke-width="2" opacity="0.20"/>
+      <circle cx="258" cy="218" r="9"  fill="none" stroke="#b91c1c" stroke-width="1.5" opacity="0.14"/>
+      <circle cx="300" cy="218" r="19" fill="none" stroke="#b91c1c" stroke-width="2" opacity="0.20"/>
+      <circle cx="300" cy="218" r="9"  fill="none" stroke="#b91c1c" stroke-width="1.5" opacity="0.14"/>
+      <rect x="98"  y="112" width="34" height="32" rx="2" fill="none" stroke="#b91c1c" stroke-width="1.5" opacity="0.18"/>
+      <rect x="140" y="102" width="30" height="42" rx="2" fill="none" stroke="#b91c1c" stroke-width="1.5" opacity="0.18"/>
+      <rect x="178" y="118" width="42" height="26" rx="2" fill="none" stroke="#b91c1c" stroke-width="1.5" opacity="0.16"/>
+      <line x1="50" y1="168" x2="80" y2="168" stroke="#b91c1c" stroke-width="2.5" opacity="0.12" stroke-linecap="round"/>
+      <line x1="40" y1="182" x2="78" y2="182" stroke="#b91c1c" stroke-width="2.5" opacity="0.09" stroke-linecap="round"/>
+    </svg>`
+  }
+};
+
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let currentService = 'all';
+let currentStyle   = 'v1';
+let offerState     = { type: 'discount', discount: '10% off — mention this flyer when you call', price: '', was: '' };
+
+
+/* ═══════════════════════════════════════════
+   BUILD FLYER HTML
+═══════════════════════════════════════════ */
+function buildFlyerHTML(s) {
+  // Illustration
+  const isPhoto = currentStyle !== 'v1' && (s.photos||[]).length > 0;
+  let illus;
+  if (isPhoto) {
+    const idx = parseInt(currentStyle.split('-')[1], 10);
+    illus = `<img class="illus-photo" src="${s.photos[idx].src}" alt="">`;
+  } else {
+    illus = s.svg;
+  }
+
+  // Middle: service tags OR tagline
+  let middle = '';
+  if (s.mode === 'tags') {
+    middle += `<div class="service-tags">${TAGS.map(t=>`<span class="service-tag">${t}</span>`).join('')}</div>`;
+  } else if (s.tagline) {
+    middle += `<div class="tagline">${s.tagline}</div>`;
+  }
+
+  // Offer — consistent across all services
+  if (offerState.type === 'discount') {
+    middle += `<div class="discount-note">${offerState.discount}</div>`;
+  } else {
+    const wasHTML = offerState.was ? `<span class="was">${offerState.was}</span>` : '';
+    middle += `<div class="price-row"><span class="price">${offerState.price || '$—'}</span>${wasHTML}</div>`;
+  }
+
+  return `
+    <div class="accent-bar"></div>
+    ${illus}
+    <div class="flyer-body">
+      <div class="eyebrow">${s.eyebrow}</div>
+      <h1 style="font-size:${isPhoto ? Math.round(s.headlinePx * 0.82) : s.headlinePx}px">${isPhoto ? s.headline.replace(/&shy;/g, '') : s.headline}</h1>
+      <div class="divider"></div>
+      ${middle}
+      <div class="who-we-are">
+        <strong>Homefix Team</strong> &mdash; 10+ years in the neighborhood<br/>
+        500+ homes served &bull; Licensed &amp; insured &bull; Locally owned
+      </div>
+    </div>
+    <div class="flyer-foot">
+      <div class="cta-box">
+        <div class="cta-label">Call or text for a free quote</div>
+        <div class="phone">(XXX) XXX-XXXX</div>
+      </div>
+      <div class="fine">${s.fine}</div>
+    </div>`;
+}
+
+function applyTheme(el, theme, fallbackAccent) {
+  const t = theme || {};
+  el.style.background = t.bg || '#f7f2eb';
+  el.style.setProperty('--accent',      t.accent      || fallbackAccent);
+  el.style.setProperty('--dark',        t.dark        || '#162419');
+  el.style.setProperty('--phone-col',   t.phoneCol    || '#f7f2eb');
+  el.style.setProperty('--eyebrow-col', t.eyebrowCol  || '#8c6f58');
+}
+
+/* ═══════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════ */
+function renderFlyers() {
+  const s       = services[currentService];
+  const isPhoto = currentStyle !== 'v1' && (s.photos||[]).length > 0;
+
+  // Photo objects carry their pre-computed theme — no canvas needed
+  let theme = null;
+  if (isPhoto) {
+    const idx = parseInt(currentStyle.split('-')[1], 10);
+    theme = s.photos[idx].theme;
+  }
+
+  const html = buildFlyerHTML(s);
+  ['flyer-a','flyer-b'].forEach(id => {
+    const el = document.getElementById(id);
+    el.innerHTML = html;
+    el.classList.toggle('photo-mode', isPhoto);
+    applyTheme(el, theme, s.accent);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   PICKER REFRESH HELPERS
+═══════════════════════════════════════════ */
+function refreshStylePicker() {
+  const s      = services[currentService];
+  const photos = s.photos || [];
+  const wrap   = document.getElementById('style-buttons');
+  wrap.innerHTML = '';
+
+  const addBtn = (key, label, enabled) => {
+    const btn = document.createElement('button');
+    btn.textContent = label;
+    btn.disabled    = !enabled;
+    btn.onclick     = () => { if(enabled) setStyle(key); };
+    if (key === currentStyle && enabled) {
+      btn.style.background = btn.style.borderColor = s.accent;
+      btn.style.color = 'white';
+    }
+    wrap.appendChild(btn);
+  };
+
+  addBtn('v1',     'V1 — Line Art', true);
+  if (photos.length >= 1) addBtn('photo-0', 'V2 — Photo A', true);
+  if (photos.length >= 2) addBtn('photo-1', 'V2 — Photo B', true);
+  if (photos.length === 0) addBtn('photo-0', 'V2 — Photo', false);
+}
+
+function refreshOfferPicker() {
+  const accent = services[currentService].accent;
+  ['discount','price'].forEach(type => {
+    const btn = document.getElementById('btn-offer-' + type);
+    btn.style.background = btn.style.borderColor = btn.style.color = '';
+    if (type === offerState.type) {
+      btn.style.background = btn.style.borderColor = accent;
+      btn.style.color = 'white';
+    }
+  });
+  document.getElementById('price-fields').style.display =
+    offerState.type === 'price' ? 'flex' : 'none';
+}
+
+/* ═══════════════════════════════════════════
+   PUBLIC SETTERS
+═══════════════════════════════════════════ */
+function setService(key) {
+  currentService = key;
+  const photos = services[key].photos || [];
+  if (currentStyle !== 'v1' && photos.length === 0) currentStyle = 'v1';
+
+  document.querySelectorAll('#row-service button').forEach(b => {
+    b.style.background = b.style.borderColor = b.style.color = '';
+  });
+  const ab = document.getElementById('btn-' + key);
+  ab.style.background = ab.style.borderColor = services[key].accent;
+  ab.style.color = 'white';
+
+  refreshStylePicker();
+  refreshOfferPicker();
+  renderFlyers();
+}
+
+function setStyle(key) {
+  currentStyle = key;
+  refreshStylePicker();
+  renderFlyers();
+}
+
+function setOffer(type) {
+  offerState.type = type;
+  if (type === 'price') {
+    offerState.price = document.getElementById('input-price').value;
+    offerState.was   = document.getElementById('input-was').value;
+  }
+  refreshOfferPicker();
+  renderFlyers();
+}
+
+// Live update price inputs
+document.getElementById('input-price').addEventListener('input', e => {
+  offerState.price = e.target.value; renderFlyers();
+});
+document.getElementById('input-was').addEventListener('input', e => {
+  offerState.was = e.target.value; renderFlyers();
+});
+
+// Boot
+setService('all');
+</script>
+</body>
+</html>
