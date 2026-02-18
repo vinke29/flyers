@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gutter Cleaning Flyer v3</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #2a1f14;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      padding: 40px 20px;
+    }
+
+    .sheet {
+      width: 8.5in;
+      height: 11in;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 60px rgba(0,0,0,0.5);
+    }
+
+    .cut-line {
+      width: 100%;
+      border-top: 1.5px dashed #c8b89a;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .cut-line::before {
+      content: '✂  cut here';
+      position: absolute;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #2a1f14;
+      padding: 0 10px;
+      font-size: 10px;
+      color: #c8b89a;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+    }
+
+    .flyer {
+      flex: 1;
+      background: #f7f2eb;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.42in 0.55in;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Rust accent bar */
+    .accent {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: #b94f28;
+    }
+
+    /* Water ripple illustration — background */
+    .illustration {
+      position: absolute;
+      right: -0.15in;
+      top: -0.1in;
+      width: 52%;
+      pointer-events: none;
+      opacity: 1;
+    }
+
+    /* Headline */
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #8c6f58;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 74px;
+      font-weight: 900;
+      color: #162419;
+      line-height: 0.88;
+      text-transform: uppercase;
+      letter-spacing: -0.03em;
+    }
+
+    .divider {
+      width: 48px;
+      height: 4px;
+      background: #b94f28;
+      margin: 20px 0;
+    }
+
+    /* Price */
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .price {
+      font-size: 32px;
+      font-weight: 900;
+      color: #b94f28;
+    }
+
+    .was {
+      font-size: 14px;
+      color: #a8a09a;
+      text-decoration: line-through;
+    }
+
+    .who-we-are {
+      font-size: 11.5px;
+      color: #7a7468;
+      line-height: 1.6;
+    }
+
+    .who-we-are strong {
+      font-weight: 900;
+      color: #3a3228;
+    }
+
+    /* CTA box */
+    .cta-box {
+      background: #162419;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-top: 6px;
+    }
+
+    .cta-label {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(247,242,235,0.6);
+      margin-bottom: 4px;
+    }
+
+    .phone {
+      font-size: 36px;
+      font-weight: 900;
+      color: #f7f2eb;
+      letter-spacing: -0.01em;
+      line-height: 1;
+    }
+
+    .fine {
+      margin-top: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #a8a09a;
+      letter-spacing: 0.04em;
+    }
+
+    /* PRINT */
+    @media print {
+      body { background: #2a1f14; padding: 0; margin: 0; }
+      .sheet { box-shadow: none; width: 100%; height: 100vh; }
+      .cut-line::before { background: #2a1f14; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- FLYER 1 -->
+  <div class="flyer">
+    <div class="accent"></div>
+
+    <!-- Water ripple rings — background illustration -->
+    <svg class="illustration" viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg">
+      <!-- Outer rings, centered upper-right -->
+      <circle cx="240" cy="90" r="220" fill="none" stroke="#b94f28" stroke-width="1.2" opacity="0.07"/>
+      <circle cx="240" cy="90" r="180" fill="none" stroke="#b94f28" stroke-width="1.5" opacity="0.09"/>
+      <circle cx="240" cy="90" r="140" fill="none" stroke="#b94f28" stroke-width="2"   opacity="0.11"/>
+      <circle cx="240" cy="90" r="100" fill="none" stroke="#b94f28" stroke-width="2.5" opacity="0.14"/>
+      <circle cx="240" cy="90" r="62"  fill="none" stroke="#b94f28" stroke-width="3"   opacity="0.18"/>
+      <circle cx="240" cy="90" r="28"  fill="none" stroke="#b94f28" stroke-width="3.5" opacity="0.22"/>
+      <!-- Center drop -->
+      <circle cx="240" cy="90" r="7" fill="#b94f28" opacity="0.35"/>
+      <!-- Falling drop above -->
+      <path d="M240,42 C234,52 230,58 230,65 A10,10 0 0,0 250,65 C250,58 246,52 240,42 Z"
+            fill="#b94f28" opacity="0.25"/>
+    </svg>
+
+    <div>
+      <div class="eyebrow">We'll be on your street Feb 24&ndash;26</div>
+      <h1>Gut&shy;ter<br/>Clean&shy;ing</h1>
+      <div class="divider"></div>
+      <div class="price-row">
+        <span class="price">$139</span>
+        <span class="was">reg. $199</span>
+      </div>
+      <div class="who-we-are">
+        <strong>Homefix Team</strong> &mdash; 10+ years in the neighborhood<br/>
+        500+ homes cleaned &bull; Licensed &amp; insured &bull; Locally owned
+      </div>
+    </div>
+
+    <div>
+      <div class="cta-box">
+        <div class="cta-label">Interested? Call or text</div>
+        <div class="phone">(XXX) XXX-XXXX</div>
+      </div>
+      <div class="fine">Limited spots &mdash; Book by Feb 22</div>
+    </div>
+  </div>
+
+  <div class="cut-line"></div>
+
+  <!-- FLYER 2 (identical) -->
+  <div class="flyer">
+    <div class="accent"></div>
+
+    <svg class="illustration" viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="240" cy="90" r="220" fill="none" stroke="#b94f28" stroke-width="1.2" opacity="0.07"/>
+      <circle cx="240" cy="90" r="180" fill="none" stroke="#b94f28" stroke-width="1.5" opacity="0.09"/>
+      <circle cx="240" cy="90" r="140" fill="none" stroke="#b94f28" stroke-width="2"   opacity="0.11"/>
+      <circle cx="240" cy="90" r="100" fill="none" stroke="#b94f28" stroke-width="2.5" opacity="0.14"/>
+      <circle cx="240" cy="90" r="62"  fill="none" stroke="#b94f28" stroke-width="3"   opacity="0.18"/>
+      <circle cx="240" cy="90" r="28"  fill="none" stroke="#b94f28" stroke-width="3.5" opacity="0.22"/>
+      <circle cx="240" cy="90" r="7" fill="#b94f28" opacity="0.35"/>
+      <path d="M240,42 C234,52 230,58 230,65 A10,10 0 0,0 250,65 C250,58 246,52 240,42 Z"
+            fill="#b94f28" opacity="0.25"/>
+    </svg>
+
+    <div>
+      <div class="eyebrow">We'll be on your street Feb 24&ndash;26</div>
+      <h1>Gut&shy;ter<br/>Clean&shy;ing</h1>
+      <div class="divider"></div>
+      <div class="price-row">
+        <span class="price">$139</span>
+        <span class="was">reg. $199</span>
+      </div>
+      <div class="who-we-are">
+        <strong>Homefix Team</strong> &mdash; 10+ years in the neighborhood<br/>
+        500+ homes cleaned &bull; Licensed &amp; insured &bull; Locally owned
+      </div>
+    </div>
+
+    <div>
+      <div class="cta-box">
+        <div class="cta-label">Interested? Call or text</div>
+        <div class="phone">(XXX) XXX-XXXX</div>
+      </div>
+      <div class="fine">Limited spots &mdash; Book by Feb 22</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flyer Versions</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #111827;
+      font-family: 'Inter', sans-serif;
+      padding: 48px 40px;
+      min-height: 100vh;
+    }
+
+    h1 {
+      color: #f9fafb;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      font-size: 13px;
+      margin-bottom: 48px;
+    }
+
+    .versions-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 48px;
+      align-items: flex-start;
+    }
+
+    .version-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .version-label {
+      color: #f9fafb;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      align-self: flex-start;
+    }
+
+    .version-label span {
+      color: #6b7280;
+      font-weight: 400;
+      margin-left: 8px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    /* iframe wrapper clips to the scaled size */
+    .frame-wrap {
+      width: calc(8.5in * 0.45);
+      height: calc(11in * 0.45);
+      overflow: hidden;
+      border-radius: 6px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .frame-wrap iframe {
+      width: 8.5in;
+      height: 11in;
+      border: none;
+      transform: scale(0.45);
+      transform-origin: top left;
+      pointer-events: none;
+    }
+
+    .version-actions {
+      display: flex;
+      gap: 10px;
+      align-self: flex-start;
+    }
+
+    .btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background: #2a7de1;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #1f2937;
+      color: #d1d5db;
+    }
+
+    .btn:hover { opacity: 0.85; }
+
+    /* Placeholder card for future versions */
+    .version-card.placeholder .frame-wrap {
+      background: #1f2937;
+      border: 2px dashed #374151;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .placeholder-text {
+      color: #4b5563;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Gutter Flyer &mdash; Versions</h1>
+  <p class="subtitle">Scroll to compare. Open a version to print it.</p>
+
+  <div class="versions-grid">
+
+    <!-- VERSION 1 -->
+    <div class="version-card">
+      <div class="version-label">Version 1 <span>Minimal / Dark CTA</span></div>
+      <div class="frame-wrap">
+        <iframe src="gutter-flyer-v1.html"></iframe>
+      </div>
+      <div class="version-actions">
+        <a class="btn btn-primary" href="gutter-flyer-v1.html" target="_blank">Open &amp; Print</a>
+      </div>
+    </div>
+
+    <!-- VERSION 2 -->
+    <div class="version-card">
+      <div class="version-label">Version 2 <span>Dark / Illustrated</span></div>
+      <div class="frame-wrap">
+        <iframe src="gutter-flyer-v2.html"></iframe>
+      </div>
+      <div class="version-actions">
+        <a class="btn btn-primary" href="gutter-flyer-v2.html" target="_blank">Open &amp; Print</a>
+      </div>
+    </div>
+
+    <!-- VERSION 3 -->
+    <div class="version-card">
+      <div class="version-label">Version 3 <span>Warm Cream / Water Ripple</span></div>
+      <div class="frame-wrap">
+        <iframe src="gutter-flyer-v3.html"></iframe>
+      </div>
+      <div class="version-actions">
+        <a class="btn btn-primary" href="gutter-flyer-v3.html" target="_blank">Open &amp; Print</a>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
