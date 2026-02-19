@@ -88,11 +88,8 @@
     }
 
     /* Photo mode: body text stays in left column; foot (CTA) spans full width */
-    .flyer.photo-mode .flyer-body { position: relative; z-index: 1; max-width: 44%; }
+    .flyer.photo-mode .flyer-body { position: relative; z-index: 1; max-width: 58%; }
     .flyer.photo-mode .flyer-foot { position: relative; z-index: 1; }
-
-    /* Photo mode: constrain only the one-liner elements; let body text breathe */
-    .flyer.photo-mode .flyer-body { max-width: 48%; }
     .flyer.photo-mode .eyebrow { font-size: 10.5px; letter-spacing: 0.05em; }
     .flyer.photo-mode .discount-note { font-size: 10.5px; letter-spacing: 0.03em; padding: 5px 10px; }
 
@@ -108,14 +105,20 @@
       width: 52%; pointer-events: none;
     }
 
-    /* V2: fills the right 54% of the flyer from top to bottom;
-       mix-blend-mode: multiply eliminates the white image background
-       so it becomes the same color as the flyer's background */
+    /* V2 preset photos: fill the right half, crop from top-right */
     .illus-photo {
       position: absolute; left: 50%; right: 0; top: 0; bottom: 0;
       object-fit: cover; object-position: right top;
       pointer-events: none; z-index: 0;
       mix-blend-mode: multiply;
+    }
+
+    /* Custom uploads: tall + auto-width so left whitespace overflows/clips,
+       leaving only the right side of the illustration visible */
+    .illus-photo.is-custom {
+      height: 85%; width: auto;
+      top: auto; left: auto; right: 0; bottom: 0;
+      object-fit: unset;
     }
 
     .eyebrow {
@@ -125,7 +128,7 @@
     }
     h1 {
       font-weight: 900; color: #162419;
-      line-height: 0.88; text-transform: uppercase; letter-spacing: -0.03em;
+      line-height: 0.95; text-transform: uppercase; letter-spacing: -0.03em;
     }
     .divider { width: 48px; height: 4px; background: var(--accent); margin: 18px 0; }
 
@@ -194,6 +197,8 @@
   <div class="picker-row">
     <span class="picker-label">Headline:</span>
     <textarea id="input-headline" class="offer-input" style="width:300px;resize:none;height:54px;line-height:1.35;" placeholder="Got Repairs? We're Here!"></textarea>
+    <span style="font-family:'Inter',sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,0.35);margin-left:4px;">Size</span>
+    <input id="input-fontsize" class="offer-input" type="number" min="24" max="96" style="width:64px;" placeholder="auto">
   </div>
 
   <!-- Row 2: Illustration (populated by JS) -->
@@ -204,6 +209,24 @@
       ↑ Upload Photo
       <input type="file" accept="image/*" id="input-photo-upload" style="display:none">
     </label>
+  </div>
+
+  <!-- Row 2b: Image nudge + size (custom uploads only) -->
+  <div class="picker-row" id="row-imgpos" style="display:none;">
+    <span class="picker-label">Image:</span>
+    <button onclick="nudgeImg(0,-3)" title="Up">↑</button>
+    <button onclick="nudgeImg(0,3)"  title="Down">↓</button>
+    <button onclick="nudgeImg(-3,0)" title="Left">←</button>
+    <button onclick="nudgeImg(3,0)"  title="Right">→</button>
+    <div style="width:1px;height:18px;background:rgba(255,255,255,0.12);margin:0 2px;flex-shrink:0;"></div>
+    <button onclick="scaleImg(8)">＋ Bigger</button>
+    <button onclick="scaleImg(-8)">－ Smaller</button>
+  </div>
+
+  <!-- Row 2c: Phone -->
+  <div class="picker-row">
+    <span class="picker-label">Phone:</span>
+    <input id="input-phone" class="offer-input" style="width:160px;" placeholder="312-953-0404" value="312-953-0404">
   </div>
 
   <!-- Row 3: Offer -->
@@ -423,7 +446,12 @@ const services = {
 let currentService  = 'all';
 let currentStyle    = 'v1';
 let currentHeadline = null; // null = use service default
+let currentFontSize = null; // null = use service default
 let uploadedPhoto   = null; // { src, theme }
+let imgX     = 28;   // left offset, % of flyer width
+let imgY     = 5;    // top offset, % of flyer height
+let imgScale = 82;   // height, % of flyer height
+let currentPhone    = '312-953-0404';
 let offerState      = { type: 'discount', discount: document.getElementById('input-discount').value, price: '', was: '' };
 
 
@@ -437,7 +465,7 @@ function buildFlyerHTML(s) {
     : (currentStyle !== 'v1' && (s.photos||[]).length > 0);
   let illus;
   if (currentStyle === 'custom' && uploadedPhoto) {
-    illus = `<img class="illus-photo" src="${uploadedPhoto.src}" alt="">`;
+    illus = `<img class="illus-photo is-custom" src="${uploadedPhoto.src}" alt="" style="height:${imgScale}%;width:auto;top:${imgY}%;left:${imgX}%;right:auto;bottom:auto">`;
   } else if (isPhoto) {
     const idx = parseInt(currentStyle.split('-')[1], 10);
     illus = `<img class="illus-photo" src="${s.photos[idx].src}" alt="">`;
@@ -464,7 +492,9 @@ function buildFlyerHTML(s) {
   const headlineHtml = (currentHeadline !== null)
     ? currentHeadline.replace(/\n/g, '<br>')
     : (isPhoto ? s.headline.replace(/&shy;/g, '') : s.headline);
-  const headlinePx = isPhoto ? Math.round(s.headlinePx * 0.82) : s.headlinePx;
+  const headlinePx = currentFontSize !== null
+    ? currentFontSize
+    : (isPhoto ? Math.round(s.headlinePx * 0.82) : s.headlinePx);
 
   return `
     <div class="accent-bar"></div>
@@ -482,7 +512,7 @@ function buildFlyerHTML(s) {
     <div class="flyer-foot">
       <div class="cta-box">
         <div class="cta-label">Call or text for a free quote</div>
-        <div class="phone">(XXX) XXX-XXXX</div>
+        <div class="phone">${currentPhone || '—'}</div>
       </div>
       <div class="fine">${s.fine}</div>
     </div>`;
@@ -515,6 +545,9 @@ function renderFlyers() {
   }
 
   const html = buildFlyerHTML(s);
+  const isCustom = currentStyle === 'custom' && !!uploadedPhoto;
+  document.getElementById('row-imgpos').style.display = isCustom ? 'flex' : 'none';
+
   ['flyer-a','flyer-b'].forEach(id => {
     const el = document.getElementById(id);
     el.innerHTML = html;
@@ -573,7 +606,9 @@ function refreshOfferPicker() {
 function setService(key) {
   currentService = key;
   currentHeadline = null;
+  currentFontSize = null;
   document.getElementById('input-headline').value = services[key].headlineText || '';
+  document.getElementById('input-fontsize').value = '';
   const photos = services[key].photos || [];
   if (currentStyle !== 'v1' && photos.length === 0) currentStyle = 'v1';
 
@@ -611,6 +646,18 @@ function setOffer(type) {
 document.getElementById('input-headline').addEventListener('input', e => {
   currentHeadline = e.target.value || null;
   renderFlyers();
+});
+
+// Live update font size
+document.getElementById('input-fontsize').addEventListener('input', e => {
+  const v = parseInt(e.target.value, 10);
+  currentFontSize = (e.target.value && v >= 12) ? v : null;
+  renderFlyers();
+});
+
+// Live update phone
+document.getElementById('input-phone').addEventListener('input', e => {
+  currentPhone = e.target.value; renderFlyers();
 });
 
 // Live update inputs
@@ -674,10 +721,22 @@ document.getElementById('input-photo-upload').addEventListener('change', e => {
   const img = new Image();
   img.onload = () => {
     uploadedPhoto = { src: url, theme: extractTheme(img) || null };
+    imgX = 28; imgY = 5; imgScale = 82; // reset to defaults
     setStyle('custom');
   };
   img.src = url;
 });
+
+function nudgeImg(dx, dy) {
+  imgX = Math.round(imgX + dx);
+  imgY = Math.round(imgY + dy);
+  renderFlyers();
+}
+
+function scaleImg(delta) {
+  imgScale = Math.max(15, Math.min(220, imgScale + delta));
+  renderFlyers();
+}
 
 // Boot
 setService('all');
